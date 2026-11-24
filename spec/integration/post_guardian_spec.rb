@@ -63,6 +63,18 @@ describe PostGuardian do
           user_post = Fabricate(:post, topic: topic, user: user)
           expect(guardian.can_see_post?(user_post)).to eq(true)
         end
+
+        it 'keeps hiding posts in a deleted topic from users who can see deleted topics' do
+          SiteSetting.enable_category_group_moderation = true
+          group = Fabricate(:group)
+          group.users << user
+          Fabricate(:category_moderation_group, category: topic.category, group: group)
+          other_post
+          topic.trash!(admin)
+          reloaded = Post.find(other_post.id)
+
+          expect(Guardian.new(user).can_see_post?(reloaded)).to eq(false)
+        end
       end
     end
   end

@@ -78,10 +78,12 @@ after_initialize do
 
       return false unless super
 
-      if SiteSetting.private_replies_enabled && post.topic&.custom_fields&.[]('private_replies')
-        return true if DiscoursePrivateReplies.can_see_all_posts?(@user, post.topic)
+      topic = post.topic || Topic.with_deleted.find_by(id: post.topic_id)
 
-        userids = DiscoursePrivateReplies.can_see_post_if_author_among(@user, post.topic)
+      if SiteSetting.private_replies_enabled && topic&.custom_fields&.[]('private_replies')
+        return true if DiscoursePrivateReplies.can_see_all_posts?(@user, topic)
+
+        userids = DiscoursePrivateReplies.can_see_post_if_author_among(@user, topic)
         return false unless post.post_number == 1 || userids.include?(post.user.id)
       end
 
