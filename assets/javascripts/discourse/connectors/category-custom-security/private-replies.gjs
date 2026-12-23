@@ -8,7 +8,7 @@ import { i18n } from "discourse-i18n";
 
 export default class PrivateReplies extends Component {
     static shouldRender(args, context) {
-        return !context.siteSettings.enable_simplified_category_creation;
+        return context.siteSettings.enable_simplified_category_creation === false;
     }
 
     @service siteSettings;
